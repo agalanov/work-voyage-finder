@@ -14,16 +14,257 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      applications: {
+        Row: {
+          applicant_id: string
+          cover_letter: string
+          created_at: string
+          hourly_rate: number | null
+          id: string
+          project_id: string
+        }
+        Insert: {
+          applicant_id: string
+          cover_letter: string
+          created_at?: string
+          hourly_rate?: number | null
+          id?: string
+          project_id: string
+        }
+        Update: {
+          applicant_id?: string
+          cover_letter?: string
+          created_at?: string
+          hourly_rate?: number | null
+          id?: string
+          project_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "applications_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      categories: {
+        Row: {
+          id: number
+          name: string
+          slug: string
+          sort_order: number | null
+        }
+        Insert: {
+          id?: number
+          name: string
+          slug: string
+          sort_order?: number | null
+        }
+        Update: {
+          id?: number
+          name?: string
+          slug?: string
+          sort_order?: number | null
+        }
+        Relationships: []
+      }
+      favorites: {
+        Row: {
+          created_at: string
+          project_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          project_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          project_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "favorites_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          bio: string | null
+          company_name: string | null
+          created_at: string
+          display_name: string
+          id: string
+          location: string | null
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          bio?: string | null
+          company_name?: string | null
+          created_at?: string
+          display_name?: string
+          id: string
+          location?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          bio?: string | null
+          company_name?: string | null
+          created_at?: string
+          display_name?: string
+          id?: string
+          location?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
+      projects: {
+        Row: {
+          category_id: number | null
+          company_name: string
+          country_code: string | null
+          created_at: string
+          currency: string | null
+          description: string
+          duration_months: number | null
+          hourly_rate_max: number | null
+          hourly_rate_min: number | null
+          id: string
+          location: string
+          owner_id: string
+          reference_code: string | null
+          remote_percent: number
+          skills: string[] | null
+          starts_at: string | null
+          status: Database["public"]["Enums"]["project_status"]
+          title: string
+          updated_at: string
+          views: number
+          work_type: Database["public"]["Enums"]["work_type"]
+        }
+        Insert: {
+          category_id?: number | null
+          company_name?: string
+          country_code?: string | null
+          created_at?: string
+          currency?: string | null
+          description?: string
+          duration_months?: number | null
+          hourly_rate_max?: number | null
+          hourly_rate_min?: number | null
+          id?: string
+          location?: string
+          owner_id: string
+          reference_code?: string | null
+          remote_percent?: number
+          skills?: string[] | null
+          starts_at?: string | null
+          status?: Database["public"]["Enums"]["project_status"]
+          title: string
+          updated_at?: string
+          views?: number
+          work_type?: Database["public"]["Enums"]["work_type"]
+        }
+        Update: {
+          category_id?: number | null
+          company_name?: string
+          country_code?: string | null
+          created_at?: string
+          currency?: string | null
+          description?: string
+          duration_months?: number | null
+          hourly_rate_max?: number | null
+          hourly_rate_min?: number | null
+          id?: string
+          location?: string
+          owner_id?: string
+          reference_code?: string | null
+          remote_percent?: number
+          skills?: string[] | null
+          starts_at?: string | null
+          status?: Database["public"]["Enums"]["project_status"]
+          title?: string
+          updated_at?: string
+          views?: number
+          work_type?: Database["public"]["Enums"]["work_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projects_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      skills: {
+        Row: {
+          id: number
+          name: string
+        }
+        Insert: {
+          id?: number
+          name: string
+        }
+        Update: {
+          id?: number
+          name?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "company" | "freelancer"
+      project_status: "open" | "closed" | "archived"
+      work_type: "contract" | "permanent" | "freelance"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +391,10 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "company", "freelancer"],
+      project_status: ["open", "closed", "archived"],
+      work_type: ["contract", "permanent", "freelance"],
+    },
   },
 } as const
