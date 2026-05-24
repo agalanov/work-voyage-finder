@@ -1,0 +1,56 @@
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Briefcase, Heart, LogOut, User as UserIcon } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+
+export function Header() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  const onLogout = async () => {
+    await supabase.auth.signOut();
+    navigate({ to: "/" });
+  };
+
+  return (
+    <header className="sticky top-0 z-40 border-b bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/75">
+      <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-4">
+        <Link to="/" className="flex items-center gap-2 font-semibold text-brand">
+          <Briefcase className="h-5 w-5" />
+          <span className="text-base tracking-tight">freelancermap</span>
+        </Link>
+        <nav className="hidden md:flex items-center gap-5 text-sm text-muted-foreground">
+          <Link to="/" className="hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
+            Проекты
+          </Link>
+          {user && (
+            <Link to="/favorites" className="hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
+              Избранное
+            </Link>
+          )}
+        </nav>
+        <div className="ml-auto flex items-center gap-2">
+          {user ? (
+            <>
+              <Link to="/favorites" className="md:hidden">
+                <Button variant="ghost" size="icon" aria-label="Избранное"><Heart className="h-4 w-4" /></Button>
+              </Link>
+              <span className="hidden sm:inline-flex items-center gap-2 text-sm text-muted-foreground">
+                <UserIcon className="h-4 w-4" /> {user.email}
+              </span>
+              <Button variant="ghost" size="sm" onClick={onLogout}>
+                <LogOut className="h-4 w-4 mr-1" /> Выйти
+              </Button>
+            </>
+          ) : (
+            <>
+              <Link to="/login"><Button variant="ghost" size="sm">Войти</Button></Link>
+              <Link to="/signup"><Button size="sm">Регистрация</Button></Link>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
