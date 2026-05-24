@@ -145,7 +145,7 @@ export type Database = {
           hourly_rate_min: number | null
           id: string
           location: string
-          owner_id: string
+          owner_id: string | null
           reference_code: string | null
           remote_percent: number
           skills: string[] | null
@@ -168,7 +168,7 @@ export type Database = {
           hourly_rate_min?: number | null
           id?: string
           location?: string
-          owner_id: string
+          owner_id?: string | null
           reference_code?: string | null
           remote_percent?: number
           skills?: string[] | null
@@ -191,7 +191,7 @@ export type Database = {
           hourly_rate_min?: number | null
           id?: string
           location?: string
-          owner_id?: string
+          owner_id?: string | null
           reference_code?: string | null
           remote_percent?: number
           skills?: string[] | null
