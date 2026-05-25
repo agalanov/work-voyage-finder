@@ -1,0 +1,1 @@
+CREATE POLICY "user_roles_select_public" ON public.user_roles FOR SELECT USING (true);
