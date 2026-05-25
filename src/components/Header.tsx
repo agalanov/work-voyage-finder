@@ -25,9 +25,14 @@ export function Header() {
             Проекты
           </Link>
           {user && (
-            <Link to="/favorites" className="hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
-              Избранное
-            </Link>
+            <>
+              <Link to="/favorites" className="hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
+                Избранное
+              </Link>
+              <Link to="/dashboard" className="hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
+                Кабинет
+              </Link>
+            </>
           )}
         </nav>
         <div className="ml-auto flex items-center gap-2">

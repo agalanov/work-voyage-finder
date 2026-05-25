@@ -7,6 +7,8 @@ export type Category = {
 
 export type Project = {
   id: string;
+  owner_id: string | null;
+  status: "open" | "closed" | "archived";
   title: string;
   description: string;
   category_id: number | null;
