@@ -11,9 +11,15 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as FreelancersRouteImport } from './routes/freelancers'
 import { Route as FavoritesRouteImport } from './routes/favorites'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
+import { Route as FreelancersIdRouteImport } from './routes/freelancers.$id'
+import { Route as DashboardApplicationsRouteImport } from './routes/dashboard.applications'
+import { Route as DashboardProjectsNewRouteImport } from './routes/dashboard.projects.new'
+import { Route as DashboardProjectsIdEditRouteImport } from './routes/dashboard.projects.$id.edit'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -25,9 +31,19 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FreelancersRoute = FreelancersRouteImport.update({
+  id: '/freelancers',
+  path: '/freelancers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FavoritesRoute = FavoritesRouteImport.update({
   id: '/favorites',
   path: '/favorites',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -40,40 +56,114 @@ const ProjectsIdRoute = ProjectsIdRouteImport.update({
   path: '/projects/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FreelancersIdRoute = FreelancersIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => FreelancersRoute,
+} as any)
+const DashboardApplicationsRoute = DashboardApplicationsRouteImport.update({
+  id: '/applications',
+  path: '/applications',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardProjectsNewRoute = DashboardProjectsNewRouteImport.update({
+  id: '/projects/new',
+  path: '/projects/new',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardProjectsIdEditRoute = DashboardProjectsIdEditRouteImport.update({
+  id: '/projects/$id/edit',
+  path: '/projects/$id/edit',
+  getParentRoute: () => DashboardRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRouteWithChildren
   '/favorites': typeof FavoritesRoute
+  '/freelancers': typeof FreelancersRouteWithChildren
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/dashboard/applications': typeof DashboardApplicationsRoute
+  '/freelancers/$id': typeof FreelancersIdRoute
   '/projects/$id': typeof ProjectsIdRoute
+  '/dashboard/projects/new': typeof DashboardProjectsNewRoute
+  '/dashboard/projects/$id/edit': typeof DashboardProjectsIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRouteWithChildren
   '/favorites': typeof FavoritesRoute
+  '/freelancers': typeof FreelancersRouteWithChildren
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/dashboard/applications': typeof DashboardApplicationsRoute
+  '/freelancers/$id': typeof FreelancersIdRoute
   '/projects/$id': typeof ProjectsIdRoute
+  '/dashboard/projects/new': typeof DashboardProjectsNewRoute
+  '/dashboard/projects/$id/edit': typeof DashboardProjectsIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRouteWithChildren
   '/favorites': typeof FavoritesRoute
+  '/freelancers': typeof FreelancersRouteWithChildren
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/dashboard/applications': typeof DashboardApplicationsRoute
+  '/freelancers/$id': typeof FreelancersIdRoute
   '/projects/$id': typeof ProjectsIdRoute
+  '/dashboard/projects/new': typeof DashboardProjectsNewRoute
+  '/dashboard/projects/$id/edit': typeof DashboardProjectsIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/favorites' | '/login' | '/signup' | '/projects/$id'
+  fullPaths:
+    | '/'
+    | '/dashboard'
+    | '/favorites'
+    | '/freelancers'
+    | '/login'
+    | '/signup'
+    | '/dashboard/applications'
+    | '/freelancers/$id'
+    | '/projects/$id'
+    | '/dashboard/projects/new'
+    | '/dashboard/projects/$id/edit'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/favorites' | '/login' | '/signup' | '/projects/$id'
-  id: '__root__' | '/' | '/favorites' | '/login' | '/signup' | '/projects/$id'
+  to:
+    | '/'
+    | '/dashboard'
+    | '/favorites'
+    | '/freelancers'
+    | '/login'
+    | '/signup'
+    | '/dashboard/applications'
+    | '/freelancers/$id'
+    | '/projects/$id'
+    | '/dashboard/projects/new'
+    | '/dashboard/projects/$id/edit'
+  id:
+    | '__root__'
+    | '/'
+    | '/dashboard'
+    | '/favorites'
+    | '/freelancers'
+    | '/login'
+    | '/signup'
+    | '/dashboard/applications'
+    | '/freelancers/$id'
+    | '/projects/$id'
+    | '/dashboard/projects/new'
+    | '/dashboard/projects/$id/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DashboardRoute: typeof DashboardRouteWithChildren
   FavoritesRoute: typeof FavoritesRoute
+  FreelancersRoute: typeof FreelancersRouteWithChildren
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
   ProjectsIdRoute: typeof ProjectsIdRoute
@@ -95,11 +185,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/freelancers': {
+      id: '/freelancers'
+      path: '/freelancers'
+      fullPath: '/freelancers'
+      preLoaderRoute: typeof FreelancersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/favorites': {
       id: '/favorites'
       path: '/favorites'
       fullPath: '/favorites'
       preLoaderRoute: typeof FavoritesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -116,12 +220,70 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/freelancers/$id': {
+      id: '/freelancers/$id'
+      path: '/$id'
+      fullPath: '/freelancers/$id'
+      preLoaderRoute: typeof FreelancersIdRouteImport
+      parentRoute: typeof FreelancersRoute
+    }
+    '/dashboard/applications': {
+      id: '/dashboard/applications'
+      path: '/applications'
+      fullPath: '/dashboard/applications'
+      preLoaderRoute: typeof DashboardApplicationsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/projects/new': {
+      id: '/dashboard/projects/new'
+      path: '/projects/new'
+      fullPath: '/dashboard/projects/new'
+      preLoaderRoute: typeof DashboardProjectsNewRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/projects/$id/edit': {
+      id: '/dashboard/projects/$id/edit'
+      path: '/projects/$id/edit'
+      fullPath: '/dashboard/projects/$id/edit'
+      preLoaderRoute: typeof DashboardProjectsIdEditRouteImport
+      parentRoute: typeof DashboardRoute
+    }
   }
 }
 
+interface DashboardRouteChildren {
+  DashboardApplicationsRoute: typeof DashboardApplicationsRoute
+  DashboardProjectsNewRoute: typeof DashboardProjectsNewRoute
+  DashboardProjectsIdEditRoute: typeof DashboardProjectsIdEditRoute
+}
+
+const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardApplicationsRoute: DashboardApplicationsRoute,
+  DashboardProjectsNewRoute: DashboardProjectsNewRoute,
+  DashboardProjectsIdEditRoute: DashboardProjectsIdEditRoute,
+}
+
+const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
+  DashboardRouteChildren,
+)
+
+interface FreelancersRouteChildren {
+  FreelancersIdRoute: typeof FreelancersIdRoute
+}
+
+const FreelancersRouteChildren: FreelancersRouteChildren = {
+  FreelancersIdRoute: FreelancersIdRoute,
+}
+
+const FreelancersRouteWithChildren = FreelancersRoute._addFileChildren(
+  FreelancersRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DashboardRoute: DashboardRouteWithChildren,
   FavoritesRoute: FavoritesRoute,
+  FreelancersRoute: FreelancersRouteWithChildren,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
   ProjectsIdRoute: ProjectsIdRoute,
