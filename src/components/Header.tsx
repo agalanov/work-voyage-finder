@@ -24,6 +24,9 @@ export function Header() {
           <Link to="/" className="hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
             Проекты
           </Link>
+          <Link to="/freelancers" className="hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
+            Фрилансеры
+          </Link>
           {user && (
             <>
               <Link to="/favorites" className="hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
@@ -31,6 +34,9 @@ export function Header() {
               </Link>
               <Link to="/dashboard" className="hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
                 Кабинет
+              </Link>
+              <Link to="/dashboard/applications" className="hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
+                Отклики
               </Link>
             </>
           )}
