@@ -73,7 +73,7 @@ export function ProjectForm({
 }: {
   initial: ProjectFormValues;
   busy?: boolean;
-  onSubmit: (values: ProjectFormValues) => void | Promise<void>;
+  onSubmit: (values: ProjectFormValues) => unknown;
   submitLabel?: string;
 }) {
   const [v, setV] = useState<ProjectFormValues>(initial);
