@@ -43,7 +43,10 @@ function ProjectPage() {
         cover_letter: cover.trim(),
         hourly_rate: rate ? Number(rate) : null,
       });
-      if (error) throw error;
+      if (error) {
+        if (error.code === "23505") throw new Error("Вы уже отправили отклик на этот проект");
+        throw error;
+      }
     },
     onSuccess: () => {
       toast.success("Отклик отправлен");
