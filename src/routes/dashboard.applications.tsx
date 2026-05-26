@@ -1,13 +1,24 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { ArrowLeft, Loader2, User as UserIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/dashboard/applications")({
   head: () => ({ meta: [{ title: "Отклики — freelancermap" }] }),
   component: ApplicationsPage,
 });
+
+type AppStatus = "new" | "viewed" | "accepted" | "rejected";
 
 type AppRow = {
   id: string;
@@ -16,19 +27,34 @@ type AppRow = {
   cover_letter: string;
   hourly_rate: number | null;
   created_at: string;
+  status: AppStatus;
+};
+
+const STATUS_LABEL: Record<AppStatus, string> = {
+  new: "Новый",
+  viewed: "Просмотрен",
+  accepted: "Принят",
+  rejected: "Отклонён",
+};
+
+const STATUS_VARIANT: Record<AppStatus, "default" | "secondary" | "outline" | "destructive"> = {
+  new: "default",
+  viewed: "secondary",
+  accepted: "outline",
+  rejected: "destructive",
 };
 
 function ApplicationsPage() {
   const { user, loading } = useAuth();
+  const qc = useQueryClient();
 
   const { data, isLoading } = useQuery({
     queryKey: ["applications", user?.id],
     enabled: !!user,
     queryFn: async () => {
-      // Благодаря RLS вернутся: отклики на мои проекты + мои собственные отклики
       const { data: apps, error } = await supabase
         .from("applications")
-        .select("id, project_id, applicant_id, cover_letter, hourly_rate, created_at")
+        .select("id, project_id, applicant_id, cover_letter, hourly_rate, created_at, status")
         .order("created_at", { ascending: false });
       if (error) throw error;
       const rows = (apps ?? []) as AppRow[];
@@ -56,6 +82,18 @@ function ApplicationsPage() {
     },
   });
 
+  const updateStatus = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: AppStatus }) => {
+      const { error } = await supabase.from("applications").update({ status }).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Статус обновлён");
+      qc.invalidateQueries({ queryKey: ["applications", user?.id] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   if (loading) return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin" /></div>;
   if (!user) {
     return (
@@ -67,6 +105,8 @@ function ApplicationsPage() {
       </div>
     );
   }
+
+  const newCount = data?.incoming.filter((a) => a.status === "new").length ?? 0;
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6">
@@ -80,7 +120,10 @@ function ApplicationsPage() {
       ) : (
         <>
           <section className="mt-6">
-            <h2 className="text-sm font-medium text-muted-foreground">Входящие (на ваши проекты) — {data?.incoming.length ?? 0}</h2>
+            <h2 className="text-sm font-medium text-muted-foreground">
+              Входящие (на ваши проекты) — {data?.incoming.length ?? 0}
+              {newCount > 0 && <span className="ml-2 inline-flex h-5 items-center rounded-full bg-brand px-2 text-xs font-medium text-brand-foreground">{newCount} новых</span>}
+            </h2>
             <div className="mt-3 space-y-3">
               {(data?.incoming.length ?? 0) === 0 ? (
                 <div className="rounded-lg border bg-card p-6 text-center text-sm text-muted-foreground">Пока нет входящих откликов.</div>
@@ -96,11 +139,12 @@ function ApplicationsPage() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-baseline justify-between gap-2">
-                            <div>
+                            <div className="flex items-center gap-2">
                               <Link to="/freelancers/$id" params={{ id: a.applicant_id }} className="font-medium hover:text-brand">
                                 {profile?.display_name || "Фрилансер"}
                               </Link>
-                              {profile?.location && <span className="ml-2 text-xs text-muted-foreground">{profile.location}</span>}
+                              <Badge variant={STATUS_VARIANT[a.status]} className="font-normal">{STATUS_LABEL[a.status]}</Badge>
+                              {profile?.location && <span className="text-xs text-muted-foreground">{profile.location}</span>}
                             </div>
                             <span className="text-xs text-muted-foreground">{new Date(a.created_at).toLocaleString("ru-RU")}</span>
                           </div>
@@ -112,6 +156,24 @@ function ApplicationsPage() {
                             {a.hourly_rate != null && <span> · {a.hourly_rate} €/ч</span>}
                           </div>
                           <p className="mt-3 whitespace-pre-line text-sm">{a.cover_letter}</p>
+                          <div className="mt-3 flex items-center gap-2">
+                            <span className="text-xs text-muted-foreground">Статус:</span>
+                            <Select
+                              value={a.status}
+                              onValueChange={(v) => updateStatus.mutate({ id: a.id, status: v as AppStatus })}
+                              disabled={updateStatus.isPending}
+                            >
+                              <SelectTrigger className="h-8 w-[180px]">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="new">Новый</SelectItem>
+                                <SelectItem value="viewed">Просмотрен</SelectItem>
+                                <SelectItem value="accepted">Принят</SelectItem>
+                                <SelectItem value="rejected">Отклонён</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -132,9 +194,12 @@ function ApplicationsPage() {
                   return (
                     <div key={a.id} className="rounded-lg border bg-card p-4">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <Link to="/projects/$id" params={{ id: a.project_id }} className="font-medium hover:text-brand">
-                          {project?.title ?? "Проект"}
-                        </Link>
+                        <div className="flex items-center gap-2">
+                          <Link to="/projects/$id" params={{ id: a.project_id }} className="font-medium hover:text-brand">
+                            {project?.title ?? "Проект"}
+                          </Link>
+                          <Badge variant={STATUS_VARIANT[a.status]} className="font-normal">{STATUS_LABEL[a.status]}</Badge>
+                        </div>
                         <span className="text-xs text-muted-foreground">{new Date(a.created_at).toLocaleString("ru-RU")}</span>
                       </div>
                       {project?.company_name && <div className="mt-0.5 text-xs text-muted-foreground">{project.company_name}</div>}
