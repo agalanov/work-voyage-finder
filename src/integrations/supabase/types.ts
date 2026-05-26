@@ -22,6 +22,7 @@ export type Database = {
           hourly_rate: number | null
           id: string
           project_id: string
+          status: Database["public"]["Enums"]["application_status"]
         }
         Insert: {
           applicant_id: string
@@ -30,6 +31,7 @@ export type Database = {
           hourly_rate?: number | null
           id?: string
           project_id: string
+          status?: Database["public"]["Enums"]["application_status"]
         }
         Update: {
           applicant_id?: string
@@ -38,6 +40,7 @@ export type Database = {
           hourly_rate?: number | null
           id?: string
           project_id?: string
+          status?: Database["public"]["Enums"]["application_status"]
         }
         Relationships: [
           {
@@ -263,6 +266,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "company" | "freelancer"
+      application_status: "new" | "viewed" | "accepted" | "rejected"
       project_status: "open" | "closed" | "archived"
       work_type: "contract" | "permanent" | "freelance"
     }
@@ -393,6 +397,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "company", "freelancer"],
+      application_status: ["new", "viewed", "accepted", "rejected"],
       project_status: ["open", "closed", "archived"],
       work_type: ["contract", "permanent", "freelance"],
     },
