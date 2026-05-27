@@ -21,8 +21,17 @@ function FreelancerProfilePage() {
         .maybeSingle();
       if (e) throw e;
       if (!profile) throw notFound();
-      const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", id);
-      return { profile, roles: (roles ?? []).map((r) => r.role as string) };
+      const { data: roles } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", id)
+        .in("role", ["freelancer", "company"]);
+      const allowed = new Set(["freelancer", "company"]);
+      return {
+        profile,
+        roles: (roles ?? []).map((r) => r.role as string).filter((r) => allowed.has(r)),
+      };
+
     },
   });
 
@@ -53,7 +62,7 @@ function FreelancerProfilePage() {
             <div className="mt-1 flex flex-wrap gap-2 text-xs">
               {roles.map((r) => (
                 <span key={r} className="rounded-full border bg-secondary px-2 py-0.5 text-secondary-foreground">
-                  {r === "freelancer" ? "Фрилансер" : r === "company" ? "Компания" : r}
+                  {r === "freelancer" ? "Фрилансер" : "Компания"}
                 </span>
               ))}
             </div>
