@@ -116,20 +116,27 @@ function ProjectPage() {
         ) : (
           <form
             className="mt-3 space-y-3"
-            onSubmit={(e) => { e.preventDefault(); if (!cover.trim()) { toast.error("Заполните сопроводительное письмо"); return; } apply.mutate(); }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (apply.isPending) return;
+              if (!cover.trim()) { toast.error("Заполните сопроводительное письмо"); return; }
+              apply.mutate();
+            }}
           >
-            <div>
-              <Label htmlFor="cover">Сопроводительное письмо</Label>
-              <Textarea id="cover" rows={5} value={cover} onChange={(e) => setCover(e.target.value)} placeholder="Расскажите про релевантный опыт…" />
-            </div>
-            <div className="max-w-[180px]">
-              <Label htmlFor="rate">Ставка ({project.currency}/ч)</Label>
-              <Input id="rate" type="number" min={0} value={rate} onChange={(e) => setRate(e.target.value)} />
-            </div>
-            <Button type="submit" disabled={apply.isPending}>
-              {apply.isPending && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
-              Отправить отклик
-            </Button>
+            <fieldset disabled={apply.isPending} className="space-y-3">
+              <div>
+                <Label htmlFor="cover">Сопроводительное письмо</Label>
+                <Textarea id="cover" rows={5} value={cover} onChange={(e) => setCover(e.target.value)} placeholder="Расскажите про релевантный опыт…" />
+              </div>
+              <div className="max-w-[180px]">
+                <Label htmlFor="rate">Ставка ({project.currency}/ч)</Label>
+                <Input id="rate" type="number" min={0} value={rate} onChange={(e) => setRate(e.target.value)} />
+              </div>
+              <Button type="submit" disabled={apply.isPending} aria-busy={apply.isPending}>
+                {apply.isPending && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
+                {apply.isPending ? "Отправка…" : "Отправить отклик"}
+              </Button>
+            </fieldset>
           </form>
         )}
       </section>
