@@ -17,6 +17,7 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
 import { Route as FreelancersIdRouteImport } from './routes/freelancers.$id'
+import { Route as DashboardProfileRouteImport } from './routes/dashboard.profile'
 import { Route as DashboardApplicationsRouteImport } from './routes/dashboard.applications'
 import { Route as DashboardProjectsNewRouteImport } from './routes/dashboard.projects.new'
 import { Route as DashboardProjectsIdEditRouteImport } from './routes/dashboard.projects.$id.edit'
@@ -61,6 +62,11 @@ const FreelancersIdRoute = FreelancersIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => FreelancersRoute,
 } as any)
+const DashboardProfileRoute = DashboardProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardApplicationsRoute = DashboardApplicationsRouteImport.update({
   id: '/applications',
   path: '/applications',
@@ -85,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/dashboard/applications': typeof DashboardApplicationsRoute
+  '/dashboard/profile': typeof DashboardProfileRoute
   '/freelancers/$id': typeof FreelancersIdRoute
   '/projects/$id': typeof ProjectsIdRoute
   '/dashboard/projects/new': typeof DashboardProjectsNewRoute
@@ -98,6 +105,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/dashboard/applications': typeof DashboardApplicationsRoute
+  '/dashboard/profile': typeof DashboardProfileRoute
   '/freelancers/$id': typeof FreelancersIdRoute
   '/projects/$id': typeof ProjectsIdRoute
   '/dashboard/projects/new': typeof DashboardProjectsNewRoute
@@ -112,6 +120,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/dashboard/applications': typeof DashboardApplicationsRoute
+  '/dashboard/profile': typeof DashboardProfileRoute
   '/freelancers/$id': typeof FreelancersIdRoute
   '/projects/$id': typeof ProjectsIdRoute
   '/dashboard/projects/new': typeof DashboardProjectsNewRoute
@@ -127,6 +136,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/dashboard/applications'
+    | '/dashboard/profile'
     | '/freelancers/$id'
     | '/projects/$id'
     | '/dashboard/projects/new'
@@ -140,6 +150,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/dashboard/applications'
+    | '/dashboard/profile'
     | '/freelancers/$id'
     | '/projects/$id'
     | '/dashboard/projects/new'
@@ -153,6 +164,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/dashboard/applications'
+    | '/dashboard/profile'
     | '/freelancers/$id'
     | '/projects/$id'
     | '/dashboard/projects/new'
@@ -227,6 +239,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FreelancersIdRouteImport
       parentRoute: typeof FreelancersRoute
     }
+    '/dashboard/profile': {
+      id: '/dashboard/profile'
+      path: '/profile'
+      fullPath: '/dashboard/profile'
+      preLoaderRoute: typeof DashboardProfileRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/applications': {
       id: '/dashboard/applications'
       path: '/applications'
@@ -253,12 +272,14 @@ declare module '@tanstack/react-router' {
 
 interface DashboardRouteChildren {
   DashboardApplicationsRoute: typeof DashboardApplicationsRoute
+  DashboardProfileRoute: typeof DashboardProfileRoute
   DashboardProjectsNewRoute: typeof DashboardProjectsNewRoute
   DashboardProjectsIdEditRoute: typeof DashboardProjectsIdEditRoute
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardApplicationsRoute: DashboardApplicationsRoute,
+  DashboardProfileRoute: DashboardProfileRoute,
   DashboardProjectsNewRoute: DashboardProjectsNewRoute,
   DashboardProjectsIdEditRoute: DashboardProjectsIdEditRoute,
 }

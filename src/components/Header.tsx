@@ -38,6 +38,9 @@ export function Header() {
               <Link to="/dashboard/applications" className="hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
                 Отклики
               </Link>
+              <Link to="/dashboard/profile" className="hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
+                Профиль
+              </Link>
             </>
           )}
         </nav>
