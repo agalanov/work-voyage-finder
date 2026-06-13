@@ -101,35 +101,71 @@ export type Database = {
       }
       profiles: {
         Row: {
+          availability: string | null
           avatar_url: string | null
           bio: string | null
           company_name: string | null
+          contact_email: string | null
           created_at: string
+          currency: string | null
           display_name: string
+          experience_years: number | null
+          github_url: string | null
+          hourly_rate: number | null
           id: string
+          is_public: boolean
+          languages: string[] | null
+          linkedin_url: string | null
           location: string | null
+          skills: string[] | null
+          telegram: string | null
+          title: string | null
           updated_at: string
           website: string | null
         }
         Insert: {
+          availability?: string | null
           avatar_url?: string | null
           bio?: string | null
           company_name?: string | null
+          contact_email?: string | null
           created_at?: string
+          currency?: string | null
           display_name?: string
+          experience_years?: number | null
+          github_url?: string | null
+          hourly_rate?: number | null
           id: string
+          is_public?: boolean
+          languages?: string[] | null
+          linkedin_url?: string | null
           location?: string | null
+          skills?: string[] | null
+          telegram?: string | null
+          title?: string | null
           updated_at?: string
           website?: string | null
         }
         Update: {
+          availability?: string | null
           avatar_url?: string | null
           bio?: string | null
           company_name?: string | null
+          contact_email?: string | null
           created_at?: string
+          currency?: string | null
           display_name?: string
+          experience_years?: number | null
+          github_url?: string | null
+          hourly_rate?: number | null
           id?: string
+          is_public?: boolean
+          languages?: string[] | null
+          linkedin_url?: string | null
           location?: string | null
+          skills?: string[] | null
+          telegram?: string | null
+          title?: string | null
           updated_at?: string
           website?: string | null
         }
