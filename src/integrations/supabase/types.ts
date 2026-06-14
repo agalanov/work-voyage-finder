@@ -105,21 +105,28 @@ export type Database = {
           avatar_url: string | null
           bio: string | null
           company_name: string | null
+          company_size: string | null
           contact_email: string | null
           created_at: string
           currency: string | null
           display_name: string
           experience_years: number | null
+          facebook_url: string | null
+          founded_year: number | null
           github_url: string | null
           hourly_rate: number | null
           id: string
+          industry: string | null
           is_public: boolean
           languages: string[] | null
           linkedin_url: string | null
           location: string | null
+          phone: string | null
           skills: string[] | null
+          tax_id: string | null
           telegram: string | null
           title: string | null
+          twitter_url: string | null
           updated_at: string
           website: string | null
         }
@@ -128,21 +135,28 @@ export type Database = {
           avatar_url?: string | null
           bio?: string | null
           company_name?: string | null
+          company_size?: string | null
           contact_email?: string | null
           created_at?: string
           currency?: string | null
           display_name?: string
           experience_years?: number | null
+          facebook_url?: string | null
+          founded_year?: number | null
           github_url?: string | null
           hourly_rate?: number | null
           id: string
+          industry?: string | null
           is_public?: boolean
           languages?: string[] | null
           linkedin_url?: string | null
           location?: string | null
+          phone?: string | null
           skills?: string[] | null
+          tax_id?: string | null
           telegram?: string | null
           title?: string | null
+          twitter_url?: string | null
           updated_at?: string
           website?: string | null
         }
@@ -151,21 +165,28 @@ export type Database = {
           avatar_url?: string | null
           bio?: string | null
           company_name?: string | null
+          company_size?: string | null
           contact_email?: string | null
           created_at?: string
           currency?: string | null
           display_name?: string
           experience_years?: number | null
+          facebook_url?: string | null
+          founded_year?: number | null
           github_url?: string | null
           hourly_rate?: number | null
           id?: string
+          industry?: string | null
           is_public?: boolean
           languages?: string[] | null
           linkedin_url?: string | null
           location?: string | null
+          phone?: string | null
           skills?: string[] | null
+          tax_id?: string | null
           telegram?: string | null
           title?: string | null
+          twitter_url?: string | null
           updated_at?: string
           website?: string | null
         }
