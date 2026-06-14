@@ -19,6 +19,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
 import { Route as FreelancersIdRouteImport } from './routes/freelancers.$id'
 import { Route as DashboardProfileRouteImport } from './routes/dashboard.profile'
+import { Route as DashboardCompanyRouteImport } from './routes/dashboard.company'
 import { Route as DashboardApplicationsRouteImport } from './routes/dashboard.applications'
 import { Route as CompaniesIdRouteImport } from './routes/companies.$id'
 import { Route as DashboardProjectsNewRouteImport } from './routes/dashboard.projects.new'
@@ -74,6 +75,11 @@ const DashboardProfileRoute = DashboardProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardCompanyRoute = DashboardCompanyRouteImport.update({
+  id: '/company',
+  path: '/company',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardApplicationsRoute = DashboardApplicationsRouteImport.update({
   id: '/applications',
   path: '/applications',
@@ -105,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/companies/$id': typeof CompaniesIdRoute
   '/dashboard/applications': typeof DashboardApplicationsRoute
+  '/dashboard/company': typeof DashboardCompanyRoute
   '/dashboard/profile': typeof DashboardProfileRoute
   '/freelancers/$id': typeof FreelancersIdRoute
   '/projects/$id': typeof ProjectsIdRoute
@@ -121,6 +128,7 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/companies/$id': typeof CompaniesIdRoute
   '/dashboard/applications': typeof DashboardApplicationsRoute
+  '/dashboard/company': typeof DashboardCompanyRoute
   '/dashboard/profile': typeof DashboardProfileRoute
   '/freelancers/$id': typeof FreelancersIdRoute
   '/projects/$id': typeof ProjectsIdRoute
@@ -138,6 +146,7 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/companies/$id': typeof CompaniesIdRoute
   '/dashboard/applications': typeof DashboardApplicationsRoute
+  '/dashboard/company': typeof DashboardCompanyRoute
   '/dashboard/profile': typeof DashboardProfileRoute
   '/freelancers/$id': typeof FreelancersIdRoute
   '/projects/$id': typeof ProjectsIdRoute
@@ -156,6 +165,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/companies/$id'
     | '/dashboard/applications'
+    | '/dashboard/company'
     | '/dashboard/profile'
     | '/freelancers/$id'
     | '/projects/$id'
@@ -172,6 +182,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/companies/$id'
     | '/dashboard/applications'
+    | '/dashboard/company'
     | '/dashboard/profile'
     | '/freelancers/$id'
     | '/projects/$id'
@@ -188,6 +199,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/companies/$id'
     | '/dashboard/applications'
+    | '/dashboard/company'
     | '/dashboard/profile'
     | '/freelancers/$id'
     | '/projects/$id'
@@ -278,6 +290,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardProfileRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/company': {
+      id: '/dashboard/company'
+      path: '/company'
+      fullPath: '/dashboard/company'
+      preLoaderRoute: typeof DashboardCompanyRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/applications': {
       id: '/dashboard/applications'
       path: '/applications'
@@ -323,6 +342,7 @@ const CompaniesRouteWithChildren = CompaniesRoute._addFileChildren(
 
 interface DashboardRouteChildren {
   DashboardApplicationsRoute: typeof DashboardApplicationsRoute
+  DashboardCompanyRoute: typeof DashboardCompanyRoute
   DashboardProfileRoute: typeof DashboardProfileRoute
   DashboardProjectsNewRoute: typeof DashboardProjectsNewRoute
   DashboardProjectsIdEditRoute: typeof DashboardProjectsIdEditRoute
@@ -330,6 +350,7 @@ interface DashboardRouteChildren {
 
 const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardApplicationsRoute: DashboardApplicationsRoute,
+  DashboardCompanyRoute: DashboardCompanyRoute,
   DashboardProfileRoute: DashboardProfileRoute,
   DashboardProjectsNewRoute: DashboardProjectsNewRoute,
   DashboardProjectsIdEditRoute: DashboardProjectsIdEditRoute,
