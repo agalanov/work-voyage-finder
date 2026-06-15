@@ -52,7 +52,7 @@ function FreelancerProfilePage() {
         .maybeSingle();
       if (e) throw e;
       if (!profile) throw notFound();
-      const [{ data: roles }, { data: portfolio }] = await Promise.all([
+      const [{ data: roles }, { data: portfolio }, { data: reviews }] = await Promise.all([
         supabase
           .from("user_roles")
           .select("role")
@@ -64,12 +64,25 @@ function FreelancerProfilePage() {
           .eq("user_id", id)
           .order("sort_order", { ascending: true })
           .order("created_at", { ascending: false }),
+        supabase
+          .from("reviews")
+          .select("id,author_id,rating,comment,created_at")
+          .eq("subject_id", id)
+          .order("created_at", { ascending: false }),
       ]);
+      const reviewList = (reviews ?? []) as Review[];
+      const authorIds = Array.from(new Set(reviewList.map((r) => r.author_id)));
+      const { data: authors } = authorIds.length
+        ? await supabase.from("profiles").select("id, display_name, avatar_url").in("id", authorIds)
+        : { data: [] as Array<{ id: string; display_name: string; avatar_url: string | null }> };
+      const authorsMap = new Map((authors ?? []).map((a) => [a.id, a]));
       const allowed = new Set(["freelancer", "company"]);
       return {
         profile,
         roles: (roles ?? []).map((r) => r.role as string).filter((r) => allowed.has(r)),
         portfolio: (portfolio ?? []) as PortfolioItem[],
+        reviews: reviewList,
+        authors: authorsMap,
       };
     },
   });
