@@ -156,7 +156,46 @@ function FreelancerProfilePage() {
               </div>
             </Section>
           )}
+
+          {portfolio.length > 0 && (
+            <Section title="Портфолио">
+              <div className="grid gap-4 sm:grid-cols-2">
+                {portfolio.map((it) => (
+                  <div key={it.id} className="rounded-md border overflow-hidden bg-background flex flex-col">
+                    {it.image_url && (
+                      <div className="aspect-video bg-muted overflow-hidden">
+                        <img src={it.image_url} alt="" className="h-full w-full object-cover" loading="lazy" />
+                      </div>
+                    )}
+                    <div className="p-3 flex-1 flex flex-col">
+                      <div className="font-medium text-sm">{it.title}</div>
+                      {it.description && (
+                        <p className="mt-1 text-xs text-muted-foreground line-clamp-3">{it.description}</p>
+                      )}
+                      {it.tech_stack.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-1">
+                          {it.tech_stack.map((t) => (
+                            <Badge key={t} variant="secondary" className="font-normal text-[10px]">{t}</Badge>
+                          ))}
+                        </div>
+                      )}
+                      <div className="mt-auto pt-2 flex items-center justify-between text-[11px] text-muted-foreground">
+                        {it.completed_at ? new Date(it.completed_at).toLocaleDateString("ru-RU") : ""}
+                        {it.project_url && (
+                          <a href={it.project_url} target="_blank" rel="noreferrer"
+                            className="inline-flex items-center gap-1 text-brand hover:underline">
+                            <ExternalLink className="h-3 w-3" /> Открыть
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Section>
+          )}
         </div>
+
 
         <aside className="space-y-6">
           {profile.hourly_rate != null && (
