@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.create_contract_on_accept() FROM PUBLIC, anon, authenticated;
