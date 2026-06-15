@@ -225,7 +225,37 @@ function FreelancerProfilePage() {
               </div>
             </Section>
           )}
+
+          {reviews.length > 0 && (
+            <Section title={`Отзывы (${reviews.length})`}>
+              <div className="space-y-4">
+                {reviews.map((r) => {
+                  const a = authors.get(r.author_id);
+                  return (
+                    <div key={r.id} className="border-b last:border-0 pb-4 last:pb-0">
+                      <div className="flex items-center gap-2">
+                        <div className="h-8 w-8 rounded-full bg-muted overflow-hidden flex items-center justify-center text-muted-foreground shrink-0">
+                          {a?.avatar_url ? <img src={a.avatar_url} alt="" className="h-full w-full object-cover" /> : <UserIcon className="h-4 w-4" />}
+                        </div>
+                        <div className="text-sm font-medium">{a?.display_name ?? "Пользователь"}</div>
+                        <div className="ml-auto flex items-center gap-0.5">
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <Star key={i} className={`h-3.5 w-3.5 ${i < r.rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground/40"}`} />
+                          ))}
+                        </div>
+                      </div>
+                      {r.comment && <p className="mt-2 text-sm whitespace-pre-line">{r.comment}</p>}
+                      <div className="mt-1 text-xs text-muted-foreground">
+                        {new Date(r.created_at).toLocaleDateString("ru-RU")}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </Section>
+          )}
         </div>
+
 
 
         <aside className="space-y-6">
