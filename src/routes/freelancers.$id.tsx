@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   ArrowLeft, Briefcase, Calendar, Clock, ExternalLink, Github, Globe, Linkedin,
-  Loader2, Mail, MapPin, MessageCircle, Pencil, User as UserIcon,
+  Loader2, Mail, MapPin, MessageCircle, Pencil, Star, User as UserIcon,
 } from "lucide-react";
 
 type PortfolioItem = {
@@ -17,6 +17,14 @@ type PortfolioItem = {
   project_url: string | null;
   image_url: string | null;
   completed_at: string | null;
+};
+
+type Review = {
+  id: string;
+  author_id: string;
+  rating: number;
+  comment: string | null;
+  created_at: string;
 };
 
 export const Route = createFileRoute("/freelancers/$id")({
