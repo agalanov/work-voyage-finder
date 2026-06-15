@@ -9,6 +9,16 @@ import {
   Loader2, Mail, MapPin, MessageCircle, Pencil, User as UserIcon,
 } from "lucide-react";
 
+type PortfolioItem = {
+  id: string;
+  title: string;
+  description: string | null;
+  tech_stack: string[];
+  project_url: string | null;
+  image_url: string | null;
+  completed_at: string | null;
+};
+
 export const Route = createFileRoute("/freelancers/$id")({
   head: ({ params }) => ({
     meta: [
@@ -34,15 +44,24 @@ function FreelancerProfilePage() {
         .maybeSingle();
       if (e) throw e;
       if (!profile) throw notFound();
-      const { data: roles } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", id)
-        .in("role", ["freelancer", "company"]);
+      const [{ data: roles }, { data: portfolio }] = await Promise.all([
+        supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", id)
+          .in("role", ["freelancer", "company"]),
+        supabase
+          .from("portfolio_items")
+          .select("id,title,description,tech_stack,project_url,image_url,completed_at")
+          .eq("user_id", id)
+          .order("sort_order", { ascending: true })
+          .order("created_at", { ascending: false }),
+      ]);
       const allowed = new Set(["freelancer", "company"]);
       return {
         profile,
         roles: (roles ?? []).map((r) => r.role as string).filter((r) => allowed.has(r)),
+        portfolio: (portfolio ?? []) as PortfolioItem[],
       };
     },
   });
@@ -52,7 +71,7 @@ function FreelancerProfilePage() {
     return <div className="mx-auto max-w-md px-4 py-16 text-center text-sm text-muted-foreground">Профиль не найден.</div>;
   }
 
-  const { profile, roles } = data;
+  const { profile, roles, portfolio } = data;
 
   if (profile.is_public === false && !isOwner) {
     return (
