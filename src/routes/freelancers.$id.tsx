@@ -92,7 +92,10 @@ function FreelancerProfilePage() {
     return <div className="mx-auto max-w-md px-4 py-16 text-center text-sm text-muted-foreground">Профиль не найден.</div>;
   }
 
-  const { profile, roles, portfolio } = data;
+  const { profile, roles, portfolio, reviews, authors } = data;
+  const avgRating = reviews.length
+    ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length
+    : null;
 
   if (profile.is_public === false && !isOwner) {
     return (
