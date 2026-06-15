@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   ArrowLeft, Briefcase, Calendar, Clock, ExternalLink, Github, Globe, Linkedin,
-  Loader2, Mail, MapPin, MessageCircle, Pencil, User as UserIcon,
+  Loader2, Mail, MapPin, MessageCircle, Pencil, Star, User as UserIcon,
 } from "lucide-react";
 
 type PortfolioItem = {
@@ -17,6 +17,14 @@ type PortfolioItem = {
   project_url: string | null;
   image_url: string | null;
   completed_at: string | null;
+};
+
+type Review = {
+  id: string;
+  author_id: string;
+  rating: number;
+  comment: string | null;
+  created_at: string;
 };
 
 export const Route = createFileRoute("/freelancers/$id")({
@@ -44,7 +52,7 @@ function FreelancerProfilePage() {
         .maybeSingle();
       if (e) throw e;
       if (!profile) throw notFound();
-      const [{ data: roles }, { data: portfolio }] = await Promise.all([
+      const [{ data: roles }, { data: portfolio }, { data: reviews }] = await Promise.all([
         supabase
           .from("user_roles")
           .select("role")
@@ -56,12 +64,25 @@ function FreelancerProfilePage() {
           .eq("user_id", id)
           .order("sort_order", { ascending: true })
           .order("created_at", { ascending: false }),
+        supabase
+          .from("reviews")
+          .select("id,author_id,rating,comment,created_at")
+          .eq("subject_id", id)
+          .order("created_at", { ascending: false }),
       ]);
+      const reviewList = (reviews ?? []) as Review[];
+      const authorIds = Array.from(new Set(reviewList.map((r) => r.author_id)));
+      const { data: authors } = authorIds.length
+        ? await supabase.from("profiles").select("id, display_name, avatar_url").in("id", authorIds)
+        : { data: [] as Array<{ id: string; display_name: string; avatar_url: string | null }> };
+      const authorsMap = new Map((authors ?? []).map((a) => [a.id, a]));
       const allowed = new Set(["freelancer", "company"]);
       return {
         profile,
         roles: (roles ?? []).map((r) => r.role as string).filter((r) => allowed.has(r)),
         portfolio: (portfolio ?? []) as PortfolioItem[],
+        reviews: reviewList,
+        authors: authorsMap,
       };
     },
   });
@@ -71,7 +92,10 @@ function FreelancerProfilePage() {
     return <div className="mx-auto max-w-md px-4 py-16 text-center text-sm text-muted-foreground">Профиль не найден.</div>;
   }
 
-  const { profile, roles, portfolio } = data;
+  const { profile, roles, portfolio, reviews, authors } = data;
+  const avgRating = reviews.length
+    ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length
+    : null;
 
   if (profile.is_public === false && !isOwner) {
     return (
@@ -106,6 +130,13 @@ function FreelancerProfilePage() {
               <div className="min-w-0 flex-1">
                 <h1 className="text-2xl font-semibold leading-tight">{profile.display_name || "Без имени"}</h1>
                 {profile.title && <p className="mt-1 text-base text-muted-foreground">{profile.title}</p>}
+                {avgRating != null && (
+                  <div className="mt-2 inline-flex items-center gap-1 text-sm">
+                    <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                    <span className="font-medium">{avgRating.toFixed(1)}</span>
+                    <span className="text-muted-foreground">· {reviews.length} {reviews.length === 1 ? "отзыв" : "отзывов"}</span>
+                  </div>
+                )}
                 <div className="mt-2 flex flex-wrap gap-2 text-xs">
                   {roles.map((r) => (
                     <Badge key={r} variant="secondary" className="font-normal">
@@ -194,7 +225,37 @@ function FreelancerProfilePage() {
               </div>
             </Section>
           )}
+
+          {reviews.length > 0 && (
+            <Section title={`Отзывы (${reviews.length})`}>
+              <div className="space-y-4">
+                {reviews.map((r) => {
+                  const a = authors.get(r.author_id);
+                  return (
+                    <div key={r.id} className="border-b last:border-0 pb-4 last:pb-0">
+                      <div className="flex items-center gap-2">
+                        <div className="h-8 w-8 rounded-full bg-muted overflow-hidden flex items-center justify-center text-muted-foreground shrink-0">
+                          {a?.avatar_url ? <img src={a.avatar_url} alt="" className="h-full w-full object-cover" /> : <UserIcon className="h-4 w-4" />}
+                        </div>
+                        <div className="text-sm font-medium">{a?.display_name ?? "Пользователь"}</div>
+                        <div className="ml-auto flex items-center gap-0.5">
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <Star key={i} className={`h-3.5 w-3.5 ${i < r.rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground/40"}`} />
+                          ))}
+                        </div>
+                      </div>
+                      {r.comment && <p className="mt-2 text-sm whitespace-pre-line">{r.comment}</p>}
+                      <div className="mt-1 text-xs text-muted-foreground">
+                        {new Date(r.created_at).toLocaleDateString("ru-RU")}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </Section>
+          )}
         </div>
+
 
 
         <aside className="space-y-6">
