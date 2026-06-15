@@ -130,6 +130,13 @@ function FreelancerProfilePage() {
               <div className="min-w-0 flex-1">
                 <h1 className="text-2xl font-semibold leading-tight">{profile.display_name || "Без имени"}</h1>
                 {profile.title && <p className="mt-1 text-base text-muted-foreground">{profile.title}</p>}
+                {avgRating != null && (
+                  <div className="mt-2 inline-flex items-center gap-1 text-sm">
+                    <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                    <span className="font-medium">{avgRating.toFixed(1)}</span>
+                    <span className="text-muted-foreground">· {reviews.length} {reviews.length === 1 ? "отзыв" : "отзывов"}</span>
+                  </div>
+                )}
                 <div className="mt-2 flex flex-wrap gap-2 text-xs">
                   {roles.map((r) => (
                     <Badge key={r} variant="secondary" className="font-normal">
