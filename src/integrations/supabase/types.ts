@@ -73,6 +73,63 @@ export type Database = {
         }
         Relationships: []
       }
+      contracts: {
+        Row: {
+          application_id: string
+          company_id: string
+          completed_at: string | null
+          created_at: string
+          freelancer_id: string
+          hourly_rate: number | null
+          id: string
+          project_id: string
+          started_at: string
+          status: Database["public"]["Enums"]["contract_status"]
+          updated_at: string
+        }
+        Insert: {
+          application_id: string
+          company_id: string
+          completed_at?: string | null
+          created_at?: string
+          freelancer_id: string
+          hourly_rate?: number | null
+          id?: string
+          project_id: string
+          started_at?: string
+          status?: Database["public"]["Enums"]["contract_status"]
+          updated_at?: string
+        }
+        Update: {
+          application_id?: string
+          company_id?: string
+          completed_at?: string | null
+          created_at?: string
+          freelancer_id?: string
+          hourly_rate?: number | null
+          id?: string
+          project_id?: string
+          started_at?: string
+          status?: Database["public"]["Enums"]["contract_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contracts_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: true
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contracts_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       favorites: {
         Row: {
           created_at: string
@@ -314,6 +371,47 @@ export type Database = {
           },
         ]
       }
+      reviews: {
+        Row: {
+          author_id: string
+          comment: string | null
+          contract_id: string
+          created_at: string
+          id: string
+          rating: number
+          subject_id: string
+          updated_at: string
+        }
+        Insert: {
+          author_id: string
+          comment?: string | null
+          contract_id: string
+          created_at?: string
+          id?: string
+          rating: number
+          subject_id: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string
+          comment?: string | null
+          contract_id?: string
+          created_at?: string
+          id?: string
+          rating?: number
+          subject_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "contracts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       skills: {
         Row: {
           id: number
@@ -366,6 +464,7 @@ export type Database = {
     Enums: {
       app_role: "admin" | "company" | "freelancer"
       application_status: "new" | "viewed" | "accepted" | "rejected"
+      contract_status: "active" | "completed" | "cancelled"
       project_status: "open" | "closed" | "archived"
       work_type: "contract" | "permanent" | "freelance"
     }
@@ -497,6 +596,7 @@ export const Constants = {
     Enums: {
       app_role: ["admin", "company", "freelancer"],
       application_status: ["new", "viewed", "accepted", "rejected"],
+      contract_status: ["active", "completed", "cancelled"],
       project_status: ["open", "closed", "archived"],
       work_type: ["contract", "permanent", "freelance"],
     },
