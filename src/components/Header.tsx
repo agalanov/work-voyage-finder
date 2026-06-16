@@ -1,11 +1,13 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Briefcase, Heart, LogOut, User as UserIcon } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import { useIsAdmin } from "@/hooks/use-is-admin";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
 export function Header() {
   const { user } = useAuth();
+  const { isAdmin } = useIsAdmin();
   const navigate = useNavigate();
 
   const onLogout = async () => {
@@ -53,6 +55,11 @@ export function Header() {
               <Link to="/dashboard/company" className="hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
                 Компания
               </Link>
+              {isAdmin && (
+                <Link to="/dashboard/admin" className="hover:text-foreground text-brand" activeProps={{ className: "text-foreground font-medium" }}>
+                  Админ
+                </Link>
+              )}
             </>
           )}
         </nav>
