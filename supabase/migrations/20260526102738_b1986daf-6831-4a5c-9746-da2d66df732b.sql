@@ -6,7 +6,10 @@ ON public.user_roles
 FOR SELECT
 USING (role = 'freelancer'::app_role);
 
--- 2) Revoke execute on SECURITY DEFINER has_role from authenticated (not used in policies)
-REVOKE EXECUTE ON FUNCTION public.has_role(uuid, app_role) FROM authenticated;
+-- 2) Управление правами на has_role
+-- Запрещаем вызов анонимам и PUBLIC (но не authenticated!)
 REVOKE EXECUTE ON FUNCTION public.has_role(uuid, app_role) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.has_role(uuid, app_role) FROM anon;
+
+-- Разрешаем authenticated — это критично для RLS-политик!
+GRANT EXECUTE ON FUNCTION public.has_role(uuid, app_role) TO authenticated;
