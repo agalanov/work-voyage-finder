@@ -203,6 +203,7 @@ export type Database = {
           availability: string | null
           avatar_url: string | null
           bio: string | null
+          blocked_reason: string | null
           company_name: string | null
           company_size: string | null
           contact_email: string | null
@@ -216,7 +217,9 @@ export type Database = {
           hourly_rate: number | null
           id: string
           industry: string | null
+          is_blocked: boolean
           is_public: boolean
+          is_verified: boolean
           languages: string[] | null
           linkedin_url: string | null
           location: string | null
@@ -233,6 +236,7 @@ export type Database = {
           availability?: string | null
           avatar_url?: string | null
           bio?: string | null
+          blocked_reason?: string | null
           company_name?: string | null
           company_size?: string | null
           contact_email?: string | null
@@ -246,7 +250,9 @@ export type Database = {
           hourly_rate?: number | null
           id: string
           industry?: string | null
+          is_blocked?: boolean
           is_public?: boolean
+          is_verified?: boolean
           languages?: string[] | null
           linkedin_url?: string | null
           location?: string | null
@@ -263,6 +269,7 @@ export type Database = {
           availability?: string | null
           avatar_url?: string | null
           bio?: string | null
+          blocked_reason?: string | null
           company_name?: string | null
           company_size?: string | null
           contact_email?: string | null
@@ -276,7 +283,9 @@ export type Database = {
           hourly_rate?: number | null
           id?: string
           industry?: string | null
+          is_blocked?: boolean
           is_public?: boolean
+          is_verified?: boolean
           languages?: string[] | null
           linkedin_url?: string | null
           location?: string | null
@@ -300,9 +309,11 @@ export type Database = {
           currency: string | null
           description: string
           duration_months: number | null
+          hidden_reason: string | null
           hourly_rate_max: number | null
           hourly_rate_min: number | null
           id: string
+          is_hidden: boolean
           location: string
           owner_id: string | null
           reference_code: string | null
@@ -323,9 +334,11 @@ export type Database = {
           currency?: string | null
           description?: string
           duration_months?: number | null
+          hidden_reason?: string | null
           hourly_rate_max?: number | null
           hourly_rate_min?: number | null
           id?: string
+          is_hidden?: boolean
           location?: string
           owner_id?: string | null
           reference_code?: string | null
@@ -346,9 +359,11 @@ export type Database = {
           currency?: string | null
           description?: string
           duration_months?: number | null
+          hidden_reason?: string | null
           hourly_rate_max?: number | null
           hourly_rate_min?: number | null
           id?: string
+          is_hidden?: boolean
           location?: string
           owner_id?: string | null
           reference_code?: string | null
