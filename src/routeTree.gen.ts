@@ -23,6 +23,7 @@ import { Route as DashboardPortfolioRouteImport } from './routes/dashboard.portf
 import { Route as DashboardContractsRouteImport } from './routes/dashboard.contracts'
 import { Route as DashboardCompanyRouteImport } from './routes/dashboard.company'
 import { Route as DashboardApplicationsRouteImport } from './routes/dashboard.applications'
+import { Route as DashboardAdminRouteImport } from './routes/dashboard.admin'
 import { Route as CompaniesIdRouteImport } from './routes/companies.$id'
 import { Route as DashboardProjectsNewRouteImport } from './routes/dashboard.projects.new'
 import { Route as DashboardProjectsIdEditRouteImport } from './routes/dashboard.projects.$id.edit'
@@ -97,6 +98,11 @@ const DashboardApplicationsRoute = DashboardApplicationsRouteImport.update({
   path: '/applications',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardAdminRoute = DashboardAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const CompaniesIdRoute = CompaniesIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -122,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/companies/$id': typeof CompaniesIdRoute
+  '/dashboard/admin': typeof DashboardAdminRoute
   '/dashboard/applications': typeof DashboardApplicationsRoute
   '/dashboard/company': typeof DashboardCompanyRoute
   '/dashboard/contracts': typeof DashboardContractsRoute
@@ -141,6 +148,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/companies/$id': typeof CompaniesIdRoute
+  '/dashboard/admin': typeof DashboardAdminRoute
   '/dashboard/applications': typeof DashboardApplicationsRoute
   '/dashboard/company': typeof DashboardCompanyRoute
   '/dashboard/contracts': typeof DashboardContractsRoute
@@ -161,6 +169,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/companies/$id': typeof CompaniesIdRoute
+  '/dashboard/admin': typeof DashboardAdminRoute
   '/dashboard/applications': typeof DashboardApplicationsRoute
   '/dashboard/company': typeof DashboardCompanyRoute
   '/dashboard/contracts': typeof DashboardContractsRoute
@@ -182,6 +191,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/companies/$id'
+    | '/dashboard/admin'
     | '/dashboard/applications'
     | '/dashboard/company'
     | '/dashboard/contracts'
@@ -201,6 +211,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/companies/$id'
+    | '/dashboard/admin'
     | '/dashboard/applications'
     | '/dashboard/company'
     | '/dashboard/contracts'
@@ -220,6 +231,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/companies/$id'
+    | '/dashboard/admin'
     | '/dashboard/applications'
     | '/dashboard/company'
     | '/dashboard/contracts'
@@ -342,6 +354,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardApplicationsRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/admin': {
+      id: '/dashboard/admin'
+      path: '/admin'
+      fullPath: '/dashboard/admin'
+      preLoaderRoute: typeof DashboardAdminRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/companies/$id': {
       id: '/companies/$id'
       path: '/$id'
@@ -379,6 +398,7 @@ const CompaniesRouteWithChildren = CompaniesRoute._addFileChildren(
 )
 
 interface DashboardRouteChildren {
+  DashboardAdminRoute: typeof DashboardAdminRoute
   DashboardApplicationsRoute: typeof DashboardApplicationsRoute
   DashboardCompanyRoute: typeof DashboardCompanyRoute
   DashboardContractsRoute: typeof DashboardContractsRoute
@@ -389,6 +409,7 @@ interface DashboardRouteChildren {
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardAdminRoute: DashboardAdminRoute,
   DashboardApplicationsRoute: DashboardApplicationsRoute,
   DashboardCompanyRoute: DashboardCompanyRoute,
   DashboardContractsRoute: DashboardContractsRoute,
