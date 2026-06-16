@@ -138,16 +138,23 @@ function StatCard({ label, value }: { label: string; value: number | string }) {
 }
 
 function StatsTab() {
+  const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+
   const { data, isLoading } = useQuery({
     queryKey: ["admin-stats"],
     queryFn: async () => {
-      const [p, pr, ap, co, bl, hi] = await Promise.all([
+      const [p, pr, ap, co, bl, hi, ver, prNew, usNew, opn, act] = await Promise.all([
         supabase.from("profiles").select("id", { count: "exact", head: true }),
         supabase.from("projects").select("id", { count: "exact", head: true }),
         supabase.from("applications").select("id", { count: "exact", head: true }),
         supabase.from("contracts").select("id", { count: "exact", head: true }),
         supabase.from("profiles").select("id", { count: "exact", head: true }).eq("is_blocked", true),
         supabase.from("projects").select("id", { count: "exact", head: true }).eq("is_hidden", true),
+        supabase.from("profiles").select("id", { count: "exact", head: true }).eq("is_verified", true),
+        supabase.from("projects").select("id", { count: "exact", head: true }).gte("created_at", since),
+        supabase.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", since),
+        supabase.from("projects").select("id", { count: "exact", head: true }).eq("status", "open"),
+        supabase.from("contracts").select("id", { count: "exact", head: true }).eq("status", "active"),
       ]);
       return {
         profiles: p.count ?? 0,
@@ -156,21 +163,169 @@ function StatsTab() {
         contracts: co.count ?? 0,
         blocked: bl.count ?? 0,
         hidden: hi.count ?? 0,
+        verified: ver.count ?? 0,
+        newProjects: prNew.count ?? 0,
+        newUsers: usNew.count ?? 0,
+        openProjects: opn.count ?? 0,
+        activeContracts: act.count ?? 0,
       };
+    },
+  });
+
+  const { data: recentUsers } = useQuery({
+    queryKey: ["admin-recent-users"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id, display_name, company_name, contact_email, created_at, is_blocked, is_verified")
+        .order("created_at", { ascending: false })
+        .limit(5);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const { data: recentProjects } = useQuery({
+    queryKey: ["admin-recent-projects"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("projects")
+        .select("id, title, company_name, status, is_hidden, created_at")
+        .order("created_at", { ascending: false })
+        .limit(5);
+      if (error) throw error;
+      return data;
     },
   });
 
   if (isLoading || !data) {
     return <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin" /></div>;
   }
+
+  const needsAttention = data.blocked + data.hidden;
+
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-      <StatCard label="Пользователей" value={data.profiles} />
-      <StatCard label="Проектов" value={data.projects} />
-      <StatCard label="Откликов" value={data.applications} />
-      <StatCard label="Контрактов" value={data.contracts} />
-      <StatCard label="Заблокировано" value={data.blocked} />
-      <StatCard label="Скрытых проектов" value={data.hidden} />
+    <div className="space-y-6">
+      {needsAttention > 0 && (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 flex items-start gap-3">
+          <ShieldAlert className="h-5 w-5 text-amber-600 mt-0.5 shrink-0" />
+          <div className="flex-1 text-sm">
+            <div className="font-medium text-amber-900">Требует внимания</div>
+            <div className="text-amber-800 mt-0.5">
+              {data.blocked > 0 && <>Заблокированных пользователей: <b>{data.blocked}</b>. </>}
+              {data.hidden > 0 && <>Скрытых проектов: <b>{data.hidden}</b>.</>}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div>
+        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-2">Ключевые метрики</h2>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <StatCard label="Пользователей" value={data.profiles} />
+          <StatCard label="Проектов" value={data.projects} />
+          <StatCard label="Откликов" value={data.applications} />
+          <StatCard label="Контрактов" value={data.contracts} />
+        </div>
+      </div>
+
+      <div>
+        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-2">За последние 7 дней</h2>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <StatCard label="Новых пользователей" value={data.newUsers} />
+          <StatCard label="Новых проектов" value={data.newProjects} />
+          <StatCard label="Открытых проектов" value={data.openProjects} />
+          <StatCard label="Активных контрактов" value={data.activeContracts} />
+        </div>
+      </div>
+
+      <div>
+        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-2">Модерация</h2>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          <StatCard label="Верифицированных" value={data.verified} />
+          <StatCard label="Заблокировано" value={data.blocked} />
+          <StatCard label="Скрытых проектов" value={data.hidden} />
+        </div>
+      </div>
+
+      <div>
+        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-2">Быстрые действия</h2>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline" size="sm">
+            <Link to="/projects/new">Новый проект</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/freelancers">Каталог фрилансеров</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/companies">Компании</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/projects">Все проекты</Link>
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-4">
+        <div className="rounded-lg border bg-card p-4">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-medium">Новые пользователи</h3>
+            <span className="text-xs text-muted-foreground">последние 5</span>
+          </div>
+          <div className="space-y-2">
+            {recentUsers && recentUsers.length ? recentUsers.map((u) => (
+              <div key={u.id} className="flex items-center justify-between gap-2 text-sm">
+                <div className="min-w-0 flex-1">
+                  <div className="font-medium truncate flex items-center gap-1.5">
+                    {u.display_name || "Без имени"}
+                    {u.is_verified && <CheckCircle2 className="h-3 w-3 text-emerald-600 shrink-0" />}
+                    {u.is_blocked && <Lock className="h-3 w-3 text-destructive shrink-0" />}
+                  </div>
+                  <div className="text-xs text-muted-foreground truncate">
+                    {u.company_name || u.contact_email || "—"}
+                  </div>
+                </div>
+                <span className="text-xs text-muted-foreground shrink-0">
+                  {new Date(u.created_at).toLocaleDateString()}
+                </span>
+              </div>
+            )) : (
+              <p className="text-sm text-muted-foreground">Пока пусто.</p>
+            )}
+          </div>
+        </div>
+
+        <div className="rounded-lg border bg-card p-4">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-medium">Новые проекты</h3>
+            <span className="text-xs text-muted-foreground">последние 5</span>
+          </div>
+          <div className="space-y-2">
+            {recentProjects && recentProjects.length ? recentProjects.map((p) => (
+              <div key={p.id} className="flex items-center justify-between gap-2 text-sm">
+                <div className="min-w-0 flex-1">
+                  <Link
+                    to="/projects/$id"
+                    params={{ id: p.id }}
+                    className="font-medium truncate hover:text-brand block"
+                  >
+                    {p.title}
+                  </Link>
+                  <div className="text-xs text-muted-foreground truncate">
+                    {p.company_name} · {p.status}
+                    {p.is_hidden && " · скрыт"}
+                  </div>
+                </div>
+                <span className="text-xs text-muted-foreground shrink-0">
+                  {new Date(p.created_at).toLocaleDateString()}
+                </span>
+              </div>
+            )) : (
+              <p className="text-sm text-muted-foreground">Пока пусто.</p>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
