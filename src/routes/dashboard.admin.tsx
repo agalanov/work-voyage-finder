@@ -157,12 +157,12 @@ function StatsTab() {
       const p = supabase.from("profiles").select("id", { count: "exact", head: true });
 
       let pr = supabase.from("projects").select("id", { count: "exact", head: true });
-      if (projectStatus) pr = pr.eq("status", projectStatus);
+      if (projectStatus) pr = pr.eq("status", projectStatus as never);
 
       const ap = supabase.from("applications").select("id", { count: "exact", head: true });
 
       let co = supabase.from("contracts").select("id", { count: "exact", head: true });
-      if (contractStatus) co = co.eq("status", contractStatus);
+      if (contractStatus) co = co.eq("status", contractStatus as never);
 
       const bl = supabase.from("profiles").select("id", { count: "exact", head: true }).eq("is_blocked", true);
       const hi = supabase.from("projects").select("id", { count: "exact", head: true }).eq("is_hidden", true);
@@ -170,7 +170,7 @@ function StatsTab() {
 
       let prNew = supabase.from("projects").select("id", { count: "exact", head: true });
       if (since) prNew = prNew.gte("created_at", since);
-      if (projectStatus) prNew = prNew.eq("status", projectStatus);
+      if (projectStatus) prNew = prNew.eq("status", projectStatus as never);
 
       let usNew = supabase.from("profiles").select("id", { count: "exact", head: true });
       if (since) usNew = usNew.gte("created_at", since);
@@ -180,7 +180,7 @@ function StatsTab() {
 
       let coNew = supabase.from("contracts").select("id", { count: "exact", head: true });
       if (since) coNew = coNew.gte("created_at", since);
-      if (contractStatus) coNew = coNew.eq("status", contractStatus);
+      if (contractStatus) coNew = coNew.eq("status", contractStatus as never);
 
       const [pR, prR, apR, coR, blR, hiR, verR, prNewR, usNewR, apNewR, coNewR] = await Promise.all([
         p, pr, ap, co, bl, hi, ver, prNew, usNew, apNew, coNew,
@@ -226,7 +226,7 @@ function StatsTab() {
         .order("created_at", { ascending: false })
         .limit(5);
       if (since) query = query.gte("created_at", since);
-      if (projectStatus) query = query.eq("status", projectStatus);
+      if (projectStatus) query = query.eq("status", projectStatus as never);
       const { data, error } = await query;
       if (error) throw error;
       return data;
