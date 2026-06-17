@@ -9,6 +9,13 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -138,61 +145,89 @@ function StatCard({ label, value }: { label: string; value: number | string }) {
 }
 
 function StatsTab() {
-  const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+  const [period, setPeriod] = useState<number | null>(7);
+  const [projectStatus, setProjectStatus] = useState<string>("");
+  const [contractStatus, setContractStatus] = useState<string>("");
+
+  const since = period ? new Date(Date.now() - period * 24 * 60 * 60 * 1000).toISOString() : null;
 
   const { data, isLoading } = useQuery({
-    queryKey: ["admin-stats"],
+    queryKey: ["admin-stats", period, projectStatus, contractStatus],
     queryFn: async () => {
-      const [p, pr, ap, co, bl, hi, ver, prNew, usNew, opn, act] = await Promise.all([
-        supabase.from("profiles").select("id", { count: "exact", head: true }),
-        supabase.from("projects").select("id", { count: "exact", head: true }),
-        supabase.from("applications").select("id", { count: "exact", head: true }),
-        supabase.from("contracts").select("id", { count: "exact", head: true }),
-        supabase.from("profiles").select("id", { count: "exact", head: true }).eq("is_blocked", true),
-        supabase.from("projects").select("id", { count: "exact", head: true }).eq("is_hidden", true),
-        supabase.from("profiles").select("id", { count: "exact", head: true }).eq("is_verified", true),
-        supabase.from("projects").select("id", { count: "exact", head: true }).gte("created_at", since),
-        supabase.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", since),
-        supabase.from("projects").select("id", { count: "exact", head: true }).eq("status", "open"),
-        supabase.from("contracts").select("id", { count: "exact", head: true }).eq("status", "active"),
+      const p = supabase.from("profiles").select("id", { count: "exact", head: true });
+
+      let pr = supabase.from("projects").select("id", { count: "exact", head: true });
+      if (projectStatus) pr = pr.eq("status", projectStatus as never);
+
+      const ap = supabase.from("applications").select("id", { count: "exact", head: true });
+
+      let co = supabase.from("contracts").select("id", { count: "exact", head: true });
+      if (contractStatus) co = co.eq("status", contractStatus as never);
+
+      const bl = supabase.from("profiles").select("id", { count: "exact", head: true }).eq("is_blocked", true);
+      const hi = supabase.from("projects").select("id", { count: "exact", head: true }).eq("is_hidden", true);
+      const ver = supabase.from("profiles").select("id", { count: "exact", head: true }).eq("is_verified", true);
+
+      let prNew = supabase.from("projects").select("id", { count: "exact", head: true });
+      if (since) prNew = prNew.gte("created_at", since);
+      if (projectStatus) prNew = prNew.eq("status", projectStatus as never);
+
+      let usNew = supabase.from("profiles").select("id", { count: "exact", head: true });
+      if (since) usNew = usNew.gte("created_at", since);
+
+      let apNew = supabase.from("applications").select("id", { count: "exact", head: true });
+      if (since) apNew = apNew.gte("created_at", since);
+
+      let coNew = supabase.from("contracts").select("id", { count: "exact", head: true });
+      if (since) coNew = coNew.gte("created_at", since);
+      if (contractStatus) coNew = coNew.eq("status", contractStatus as never);
+
+      const [pR, prR, apR, coR, blR, hiR, verR, prNewR, usNewR, apNewR, coNewR] = await Promise.all([
+        p, pr, ap, co, bl, hi, ver, prNew, usNew, apNew, coNew,
       ]);
+
       return {
-        profiles: p.count ?? 0,
-        projects: pr.count ?? 0,
-        applications: ap.count ?? 0,
-        contracts: co.count ?? 0,
-        blocked: bl.count ?? 0,
-        hidden: hi.count ?? 0,
-        verified: ver.count ?? 0,
-        newProjects: prNew.count ?? 0,
-        newUsers: usNew.count ?? 0,
-        openProjects: opn.count ?? 0,
-        activeContracts: act.count ?? 0,
+        profiles: pR.count ?? 0,
+        projects: prR.count ?? 0,
+        applications: apR.count ?? 0,
+        contracts: coR.count ?? 0,
+        blocked: blR.count ?? 0,
+        hidden: hiR.count ?? 0,
+        verified: verR.count ?? 0,
+        newProjects: prNewR.count ?? 0,
+        newUsers: usNewR.count ?? 0,
+        newApplications: apNewR.count ?? 0,
+        newContracts: coNewR.count ?? 0,
       };
     },
   });
 
   const { data: recentUsers } = useQuery({
-    queryKey: ["admin-recent-users"],
+    queryKey: ["admin-recent-users", period],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from("profiles")
         .select("id, display_name, company_name, contact_email, created_at, is_blocked, is_verified")
         .order("created_at", { ascending: false })
         .limit(5);
+      if (since) query = query.gte("created_at", since);
+      const { data, error } = await query;
       if (error) throw error;
       return data;
     },
   });
 
   const { data: recentProjects } = useQuery({
-    queryKey: ["admin-recent-projects"],
+    queryKey: ["admin-recent-projects", period, projectStatus],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from("projects")
         .select("id, title, company_name, status, is_hidden, created_at")
         .order("created_at", { ascending: false })
         .limit(5);
+      if (since) query = query.gte("created_at", since);
+      if (projectStatus) query = query.eq("status", projectStatus as never);
+      const { data, error } = await query;
       if (error) throw error;
       return data;
     },
@@ -203,9 +238,58 @@ function StatsTab() {
   }
 
   const needsAttention = data.blocked + data.hidden;
+  const periodLabel = period ? `за последние ${period} дней` : "за всё время";
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap gap-3 items-end">
+        <div className="space-y-1.5">
+          <Label className="text-xs text-muted-foreground">Период</Label>
+          <Select value={String(period ?? "all")} onValueChange={(v) => setPeriod(v === "all" ? null : Number(v))}>
+            <SelectTrigger className="w-[160px]">
+              <SelectValue placeholder="Период" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">За всё время</SelectItem>
+              <SelectItem value="7">Последние 7 дней</SelectItem>
+              <SelectItem value="30">Последние 30 дней</SelectItem>
+              <SelectItem value="90">Последние 90 дней</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label className="text-xs text-muted-foreground">Статус проектов</Label>
+          <Select value={projectStatus || "all"} onValueChange={(v) => setProjectStatus(v === "all" ? "" : v)}>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Все статусы" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Все статусы</SelectItem>
+              <SelectItem value="open">Открытые</SelectItem>
+              <SelectItem value="in_progress">В работе</SelectItem>
+              <SelectItem value="completed">Завершённые</SelectItem>
+              <SelectItem value="cancelled">Отменённые</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label className="text-xs text-muted-foreground">Статус контрактов</Label>
+          <Select value={contractStatus || "all"} onValueChange={(v) => setContractStatus(v === "all" ? "" : v)}>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Все статусы" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Все статусы</SelectItem>
+              <SelectItem value="active">Активные</SelectItem>
+              <SelectItem value="completed">Завершённые</SelectItem>
+              <SelectItem value="cancelled">Отменённые</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
       {needsAttention > 0 && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 flex items-start gap-3">
           <ShieldAlert className="h-5 w-5 text-amber-600 mt-0.5 shrink-0" />
@@ -230,12 +314,14 @@ function StatsTab() {
       </div>
 
       <div>
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-2">За последние 7 дней</h2>
+        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+          {period ? `Новые за ${period} дней` : "Всего за всё время"}
+        </h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <StatCard label="Новых пользователей" value={data.newUsers} />
           <StatCard label="Новых проектов" value={data.newProjects} />
-          <StatCard label="Открытых проектов" value={data.openProjects} />
-          <StatCard label="Активных контрактов" value={data.activeContracts} />
+          <StatCard label="Новых откликов" value={data.newApplications} />
+          <StatCard label="Новых контрактов" value={data.newContracts} />
         </div>
       </div>
 
@@ -269,8 +355,8 @@ function StatsTab() {
       <div className="grid md:grid-cols-2 gap-4">
         <div className="rounded-lg border bg-card p-4">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-medium">Новые пользователи</h3>
-            <span className="text-xs text-muted-foreground">последние 5</span>
+            <h3 className="font-medium">Пользователи</h3>
+            <span className="text-xs text-muted-foreground">{periodLabel} · последние 5</span>
           </div>
           <div className="space-y-2">
             {recentUsers && recentUsers.length ? recentUsers.map((u) => (
@@ -297,8 +383,8 @@ function StatsTab() {
 
         <div className="rounded-lg border bg-card p-4">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-medium">Новые проекты</h3>
-            <span className="text-xs text-muted-foreground">последние 5</span>
+            <h3 className="font-medium">Проекты</h3>
+            <span className="text-xs text-muted-foreground">{periodLabel} · последние 5</span>
           </div>
           <div className="space-y-2">
             {recentProjects && recentProjects.length ? recentProjects.map((p) => (
