@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   ArrowLeft, Building2, Calendar, ExternalLink, Facebook, Globe, Linkedin,
-  Loader2, Mail, MapPin, Pencil, Phone, Twitter, Users,
+  Loader2, Mail, MapPin, MessageCircle, Pencil, Phone, Twitter, Users,
 } from "lucide-react";
 
 export const Route = createFileRoute("/companies/$id")({
