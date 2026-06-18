@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Briefcase, Heart, LogOut, User as UserIcon } from "lucide-react";
+import { Briefcase, Heart, LogOut, MessageSquare, User as UserIcon } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,6 +10,21 @@ export function Header() {
   const { user } = useAuth();
   const { isAdmin } = useIsAdmin();
   const navigate = useNavigate();
+
+  const { data: unread = 0 } = useQuery({
+    queryKey: ["unread-count", user?.id],
+    enabled: !!user,
+    refetchInterval: 15000,
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from("messages")
+        .select("id", { count: "exact", head: true })
+        .is("read_at", null)
+        .neq("sender_id", user!.id);
+      if (error) return 0;
+      return count ?? 0;
+    },
+  });
 
   const onLogout = async () => {
     await supabase.auth.signOut();
@@ -54,6 +70,10 @@ export function Header() {
               </Link>
               <Link to="/dashboard/company" className="hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
                 Компания
+              </Link>
+              <Link to="/dashboard/messages" className="hover:text-foreground inline-flex items-center gap-1" activeProps={{ className: "text-foreground font-medium" }}>
+                <MessageSquare className="h-3.5 w-3.5" /> Сообщения
+                {unread > 0 && <span className="ml-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-brand text-brand-foreground text-[10px] font-medium">{unread}</span>}
               </Link>
               {isAdmin && (
                 <Link to="/dashboard/admin" className="hover:text-foreground text-brand" activeProps={{ className: "text-foreground font-medium" }}>

@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   ArrowLeft, Building2, Calendar, ExternalLink, Facebook, Globe, Linkedin,
-  Loader2, Mail, MapPin, Pencil, Phone, Twitter, Users,
+  Loader2, Mail, MapPin, MessageCircle, Pencil, Phone, Twitter, Users,
 } from "lucide-react";
 
 export const Route = createFileRoute("/companies/$id")({
@@ -82,11 +82,15 @@ function CompanyPage() {
         <Link to="/companies" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4 mr-1" /> Все компании
         </Link>
-        {isOwner && (
+        {isOwner ? (
           <Link to="/dashboard/company">
             <Button variant="outline" size="sm"><Pencil className="h-4 w-4 mr-1" /> Редактировать</Button>
           </Link>
-        )}
+        ) : user ? (
+          <Link to="/dashboard/messages" search={{ with: id }}>
+            <Button size="sm"><MessageCircle className="h-4 w-4 mr-1" /> Написать</Button>
+          </Link>
+        ) : null}
       </div>
 
       <div className="mt-4 grid gap-6 md:grid-cols-[1fr_280px]">

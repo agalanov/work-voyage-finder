@@ -20,6 +20,7 @@ import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
 import { Route as FreelancersIdRouteImport } from './routes/freelancers.$id'
 import { Route as DashboardProfileRouteImport } from './routes/dashboard.profile'
 import { Route as DashboardPortfolioRouteImport } from './routes/dashboard.portfolio'
+import { Route as DashboardMessagesRouteImport } from './routes/dashboard.messages'
 import { Route as DashboardContractsRouteImport } from './routes/dashboard.contracts'
 import { Route as DashboardCompanyRouteImport } from './routes/dashboard.company'
 import { Route as DashboardApplicationsRouteImport } from './routes/dashboard.applications'
@@ -83,6 +84,11 @@ const DashboardPortfolioRoute = DashboardPortfolioRouteImport.update({
   path: '/portfolio',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardMessagesRoute = DashboardMessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardContractsRoute = DashboardContractsRouteImport.update({
   id: '/contracts',
   path: '/contracts',
@@ -132,6 +138,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/applications': typeof DashboardApplicationsRoute
   '/dashboard/company': typeof DashboardCompanyRoute
   '/dashboard/contracts': typeof DashboardContractsRoute
+  '/dashboard/messages': typeof DashboardMessagesRoute
   '/dashboard/portfolio': typeof DashboardPortfolioRoute
   '/dashboard/profile': typeof DashboardProfileRoute
   '/freelancers/$id': typeof FreelancersIdRoute
@@ -152,6 +159,7 @@ export interface FileRoutesByTo {
   '/dashboard/applications': typeof DashboardApplicationsRoute
   '/dashboard/company': typeof DashboardCompanyRoute
   '/dashboard/contracts': typeof DashboardContractsRoute
+  '/dashboard/messages': typeof DashboardMessagesRoute
   '/dashboard/portfolio': typeof DashboardPortfolioRoute
   '/dashboard/profile': typeof DashboardProfileRoute
   '/freelancers/$id': typeof FreelancersIdRoute
@@ -173,6 +181,7 @@ export interface FileRoutesById {
   '/dashboard/applications': typeof DashboardApplicationsRoute
   '/dashboard/company': typeof DashboardCompanyRoute
   '/dashboard/contracts': typeof DashboardContractsRoute
+  '/dashboard/messages': typeof DashboardMessagesRoute
   '/dashboard/portfolio': typeof DashboardPortfolioRoute
   '/dashboard/profile': typeof DashboardProfileRoute
   '/freelancers/$id': typeof FreelancersIdRoute
@@ -195,6 +204,7 @@ export interface FileRouteTypes {
     | '/dashboard/applications'
     | '/dashboard/company'
     | '/dashboard/contracts'
+    | '/dashboard/messages'
     | '/dashboard/portfolio'
     | '/dashboard/profile'
     | '/freelancers/$id'
@@ -215,6 +225,7 @@ export interface FileRouteTypes {
     | '/dashboard/applications'
     | '/dashboard/company'
     | '/dashboard/contracts'
+    | '/dashboard/messages'
     | '/dashboard/portfolio'
     | '/dashboard/profile'
     | '/freelancers/$id'
@@ -235,6 +246,7 @@ export interface FileRouteTypes {
     | '/dashboard/applications'
     | '/dashboard/company'
     | '/dashboard/contracts'
+    | '/dashboard/messages'
     | '/dashboard/portfolio'
     | '/dashboard/profile'
     | '/freelancers/$id'
@@ -333,6 +345,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardPortfolioRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/messages': {
+      id: '/dashboard/messages'
+      path: '/messages'
+      fullPath: '/dashboard/messages'
+      preLoaderRoute: typeof DashboardMessagesRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/contracts': {
       id: '/dashboard/contracts'
       path: '/contracts'
@@ -402,6 +421,7 @@ interface DashboardRouteChildren {
   DashboardApplicationsRoute: typeof DashboardApplicationsRoute
   DashboardCompanyRoute: typeof DashboardCompanyRoute
   DashboardContractsRoute: typeof DashboardContractsRoute
+  DashboardMessagesRoute: typeof DashboardMessagesRoute
   DashboardPortfolioRoute: typeof DashboardPortfolioRoute
   DashboardProfileRoute: typeof DashboardProfileRoute
   DashboardProjectsNewRoute: typeof DashboardProjectsNewRoute
@@ -413,6 +433,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardApplicationsRoute: DashboardApplicationsRoute,
   DashboardCompanyRoute: DashboardCompanyRoute,
   DashboardContractsRoute: DashboardContractsRoute,
+  DashboardMessagesRoute: DashboardMessagesRoute,
   DashboardPortfolioRoute: DashboardPortfolioRoute,
   DashboardProfileRoute: DashboardProfileRoute,
   DashboardProjectsNewRoute: DashboardProjectsNewRoute,
