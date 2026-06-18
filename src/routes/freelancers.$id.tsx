@@ -111,11 +111,15 @@ function FreelancerProfilePage() {
         <Link to="/freelancers" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4 mr-1" /> Все фрилансеры
         </Link>
-        {isOwner && (
+        {isOwner ? (
           <Link to="/dashboard/profile">
             <Button variant="outline" size="sm"><Pencil className="h-4 w-4 mr-1" /> Редактировать</Button>
           </Link>
-        )}
+        ) : user ? (
+          <Link to="/dashboard/messages" search={{ with: id }}>
+            <Button size="sm"><MessageCircle className="h-4 w-4 mr-1" /> Написать</Button>
+          </Link>
+        ) : null}
       </div>
 
       <div className="mt-4 grid gap-6 md:grid-cols-[1fr_280px]">
