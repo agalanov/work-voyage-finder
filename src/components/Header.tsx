@@ -71,8 +71,13 @@ export function Header() {
               <Link to="/dashboard/company" className="hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
                 Компания
               </Link>
+              <Link to="/dashboard/messages" className="hover:text-foreground inline-flex items-center gap-1" activeProps={{ className: "text-foreground font-medium" }}>
+                <MessageSquare className="h-3.5 w-3.5" /> Сообщения
+                {unread > 0 && <span className="ml-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-brand text-brand-foreground text-[10px] font-medium">{unread}</span>}
+              </Link>
               {isAdmin && (
                 <Link to="/dashboard/admin" className="hover:text-foreground text-brand" activeProps={{ className: "text-foreground font-medium" }}>
+
                   Админ
                 </Link>
               )}
