@@ -77,7 +77,6 @@ export function Header() {
               </Link>
               {isAdmin && (
                 <Link to="/dashboard/admin" className="hover:text-foreground text-brand" activeProps={{ className: "text-foreground font-medium" }}>
-
                   Админ
                 </Link>
               )}
