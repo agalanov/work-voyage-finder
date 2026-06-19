@@ -28,8 +28,8 @@ import { ArrowLeft, Loader2, Plus, Wallet, Banknote, Clock, CheckCircle2, XCircl
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/dashboard/finance")({
-  beforeLoad: async ({ context }) => {
-    await requireFreelancer(context.queryClient);
+  beforeLoad: async () => {
+    await requireFreelancer();
   },
   head: () => ({ meta: [{ title: "Финансы — freelancermap" }] }),
   component: FinancePage,

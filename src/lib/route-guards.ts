@@ -1,6 +1,5 @@
 import { redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import type { QueryClient } from "@tanstack/react-query";
 
 /**
  * Проверяет, авторизован ли пользователь.
@@ -17,26 +16,20 @@ export async function requireAuth() {
 /**
  * Проверяет, что у пользователя есть одна из указанных ролей.
  * Используется в beforeLoad маршрутов.
+ * Делает прямой запрос к Supabase (без queryClient).
  */
-export async function requireRole(
-  allowedRoles: string[],
-  queryClient: QueryClient,
-) {
+export async function requireRole(allowedRoles: string[]) {
   const user = await requireAuth();
 
-  const roles = await queryClient.fetchQuery<string[]>({
-    queryKey: ["user-roles", user.id],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id);
-      if (error) throw error;
-      return (data ?? []).map((r) => r.role as string);
-    },
-  });
+  const { data, error } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", user.id);
+  if (error) throw error;
 
+  const roles = (data ?? []).map((r) => r.role as string);
   const hasRole = roles.some((r) => allowedRoles.includes(r));
+
   if (!hasRole) {
     throw redirect({ to: "/" });
   }
@@ -47,20 +40,20 @@ export async function requireRole(
 /**
  * Guard для фрилансера.
  */
-export function requireFreelancer(queryClient: QueryClient) {
-  return requireRole(["freelancer"], queryClient);
+export function requireFreelancer() {
+  return requireRole(["freelancer"]);
 }
 
 /**
  * Guard для компании.
  */
-export function requireCompany(queryClient: QueryClient) {
-  return requireRole(["company"], queryClient);
+export function requireCompany() {
+  return requireRole(["company"]);
 }
 
 /**
  * Guard для администратора.
  */
-export function requireAdmin(queryClient: QueryClient) {
-  return requireRole(["admin"], queryClient);
+export function requireAdmin() {
+  return requireRole(["admin"]);
 }

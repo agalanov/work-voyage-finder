@@ -8,8 +8,8 @@ import { toast } from "sonner";
 import { requireCompany } from "@/lib/route-guards";
 
 export const Route = createFileRoute("/dashboard/projects/new")({
-  beforeLoad: async ({ context }) => {
-    await requireCompany(context.queryClient);
+  beforeLoad: async () => {
+    await requireCompany();
   },
   head: () => ({ meta: [{ title: "Новый проект — freelancermap" }] }),
   component: NewProjectPage,

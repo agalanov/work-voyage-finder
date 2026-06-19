@@ -10,8 +10,8 @@ import type { Project } from "@/lib/types";
 import { requireCompany } from "@/lib/route-guards";
 
 export const Route = createFileRoute("/dashboard/projects/$id/edit")({
-  beforeLoad: async ({ context }) => {
-    await requireCompany(context.queryClient);
+  beforeLoad: async () => {
+    await requireCompany();
   },
   head: () => ({ meta: [{ title: "Редактирование проекта — freelancermap" }] }),
   component: EditProjectPage,

@@ -11,8 +11,8 @@ import { requireCompany } from "@/lib/route-guards";
 type DashProject = Project & { status: "open" | "closed" | "archived" };
 
 export const Route = createFileRoute("/dashboard")({
-  beforeLoad: async ({ context }) => {
-    await requireCompany(context.queryClient);
+  beforeLoad: async () => {
+    await requireCompany();
   },
   head: () => ({ meta: [{ title: "Кабинет — freelancermap" }] }),
   component: DashboardPage,

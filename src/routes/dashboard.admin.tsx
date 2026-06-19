@@ -40,8 +40,8 @@ import { toast } from "sonner";
 import { requireAdmin } from "@/lib/route-guards";
 
 export const Route = createFileRoute("/dashboard/admin")({
-  beforeLoad: async ({ context }) => {
-    await requireAdmin(context.queryClient);
+  beforeLoad: async () => {
+    await requireAdmin();
   },
   head: () => ({ meta: [{ title: "Админ-панель — freelancermap" }] }),
   component: AdminPage,

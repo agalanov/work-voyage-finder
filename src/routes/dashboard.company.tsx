@@ -12,8 +12,8 @@ import { toast } from "sonner";
 import { requireCompany } from "@/lib/route-guards";
 
 export const Route = createFileRoute("/dashboard/company")({
-  beforeLoad: async ({ context }) => {
-    await requireCompany(context.queryClient);
+  beforeLoad: async () => {
+    await requireCompany();
   },
   head: () => ({ meta: [{ title: "Профиль компании — freelancermap" }] }),
   component: CompanyEditPage,

@@ -12,8 +12,8 @@ import { toast } from "sonner";
 import { requireFreelancer } from "@/lib/route-guards";
 
 export const Route = createFileRoute("/dashboard/profile")({
-  beforeLoad: async ({ context }) => {
-    await requireFreelancer(context.queryClient);
+  beforeLoad: async () => {
+    await requireFreelancer();
   },
   head: () => ({ meta: [{ title: "Мой профиль — freelancermap" }] }),
   component: ProfileEditPage,
