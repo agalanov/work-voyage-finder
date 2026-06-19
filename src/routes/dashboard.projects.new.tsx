@@ -5,8 +5,12 @@ import { useAuth } from "@/hooks/use-auth";
 import { ProjectForm, EMPTY_PROJECT, type ProjectFormValues } from "@/components/ProjectForm";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { requireCompany } from "@/lib/route-guards";
 
 export const Route = createFileRoute("/dashboard/projects/new")({
+  beforeLoad: async ({ context }) => {
+    await requireCompany(context.queryClient);
+  },
   head: () => ({ meta: [{ title: "Новый проект — freelancermap" }] }),
   component: NewProjectPage,
 });

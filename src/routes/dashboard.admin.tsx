@@ -37,8 +37,12 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { requireAdmin } from "@/lib/route-guards";
 
 export const Route = createFileRoute("/dashboard/admin")({
+  beforeLoad: async ({ context }) => {
+    await requireAdmin(context.queryClient);
+  },
   head: () => ({ meta: [{ title: "Админ-панель — freelancermap" }] }),
   component: AdminPage,
 });

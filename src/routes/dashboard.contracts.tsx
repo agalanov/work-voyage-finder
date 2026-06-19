@@ -11,8 +11,12 @@ import {
 } from "@/components/ui/dialog";
 import { ArrowLeft, CheckCircle2, Loader2, Star, XCircle } from "lucide-react";
 import { toast } from "sonner";
+import { requireAuth } from "@/lib/route-guards";
 
 export const Route = createFileRoute("/dashboard/contracts")({
+  beforeLoad: async () => {
+    await requireAuth();
+  },
   head: () => ({ meta: [{ title: "Контракты — freelancermap" }] }),
   component: ContractsPage,
 });

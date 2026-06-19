@@ -13,8 +13,12 @@ import {
 } from "@/components/ui/dialog";
 import { Loader2, Plus, Pencil, Trash2, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
+import { requireFreelancer } from "@/lib/route-guards";
 
 export const Route = createFileRoute("/dashboard/portfolio")({
+  beforeLoad: async ({ context }) => {
+    await requireFreelancer(context.queryClient);
+  },
   head: () => ({ meta: [{ title: "Моё портфолио — freelancermap" }] }),
   component: PortfolioPage,
 });

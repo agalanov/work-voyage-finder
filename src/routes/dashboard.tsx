@@ -6,10 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Loader2, Plus, Pencil, Trash2, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import type { Project } from "@/lib/types";
+import { requireCompany } from "@/lib/route-guards";
 
 type DashProject = Project & { status: "open" | "closed" | "archived" };
 
 export const Route = createFileRoute("/dashboard")({
+  beforeLoad: async ({ context }) => {
+    await requireCompany(context.queryClient);
+  },
   head: () => ({ meta: [{ title: "Кабинет — freelancermap" }] }),
   component: DashboardPage,
 });

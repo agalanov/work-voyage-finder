@@ -7,8 +7,12 @@ import { ProjectForm, projectToForm, type ProjectFormValues } from "@/components
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import type { Project } from "@/lib/types";
+import { requireCompany } from "@/lib/route-guards";
 
 export const Route = createFileRoute("/dashboard/projects/$id/edit")({
+  beforeLoad: async ({ context }) => {
+    await requireCompany(context.queryClient);
+  },
   head: () => ({ meta: [{ title: "Редактирование проекта — freelancermap" }] }),
   component: EditProjectPage,
 });

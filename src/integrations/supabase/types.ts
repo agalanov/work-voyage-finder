@@ -533,6 +533,53 @@ export type Database = {
         }
         Relationships: []
       }
+      payouts: {
+        Row: {
+          id: string
+          user_id: string
+          amount: number
+          currency: string
+          method: string
+          status: string
+          comment: string | null
+          admin_note: string | null
+          processed_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          amount: number
+          currency?: string
+          method?: string
+          status?: string
+          comment?: string | null
+          admin_note?: string | null
+          processed_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          amount?: number
+          currency?: string
+          method?: string
+          status?: string
+          comment?: string | null
+          admin_note?: string | null
+          processed_at?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payouts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
     }
     Views: {
       [_ in never]: never

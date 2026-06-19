@@ -5,8 +5,12 @@ import { useAuth } from "@/hooks/use-auth";
 import { ProjectCard } from "@/components/ProjectCard";
 import { Loader2 } from "lucide-react";
 import type { Project } from "@/lib/types";
+import { requireAuth } from "@/lib/route-guards";
 
 export const Route = createFileRoute("/favorites")({
+  beforeLoad: async () => {
+    await requireAuth();
+  },
   head: () => ({ meta: [{ title: "Избранное — freelancermap" }] }),
   component: FavoritesPage,
 });

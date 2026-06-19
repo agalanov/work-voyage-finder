@@ -12,8 +12,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { requireAuth } from "@/lib/route-guards";
 
 export const Route = createFileRoute("/dashboard/applications")({
+  beforeLoad: async () => {
+    await requireAuth();
+  },
   head: () => ({ meta: [{ title: "Отклики — freelancermap" }] }),
   component: ApplicationsPage,
 });

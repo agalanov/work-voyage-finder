@@ -9,8 +9,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Loader2, ExternalLink, Save } from "lucide-react";
 import { toast } from "sonner";
+import { requireCompany } from "@/lib/route-guards";
 
 export const Route = createFileRoute("/dashboard/company")({
+  beforeLoad: async ({ context }) => {
+    await requireCompany(context.queryClient);
+  },
   head: () => ({ meta: [{ title: "Профиль компании — freelancermap" }] }),
   component: CompanyEditPage,
 });

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2, MessageSquare, Send, User as UserIcon } from "lucide-react";
 import { toast } from "sonner";
+import { requireAuth } from "@/lib/route-guards";
 
 const searchSchema = z.object({
   c: z.string().uuid().optional(),
@@ -16,6 +17,9 @@ const searchSchema = z.object({
 });
 
 export const Route = createFileRoute("/dashboard/messages")({
+  beforeLoad: async () => {
+    await requireAuth();
+  },
   head: () => ({ meta: [{ title: "Сообщения — freelancermap" }] }),
   validateSearch: searchSchema,
   component: MessagesPage,
